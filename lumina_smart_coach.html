@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0D0B0A;font-family:'DM Sans',sans-serif;color:#FDFCF8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.wrap{width:100%;max-width:480px}
+.card{background:rgba(253,252,248,0.03);border:1px solid rgba(253,252,248,0.07);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;height:620px;backdrop-filter:blur(20px)}
+.header{background:rgba(26,22,20,0.8);padding:16px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(253,252,248,0.05)}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#C9973A,#B87060);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.hname{font-size:14px;font-weight:500}
+.hstatus{display:flex;align-items:center;gap:5px;font-family:'DM Mono',monospace;font-size:10px;color:rgba(253,252,248,0.35);margin-top:2px}
+.dot{width:6px;height:6px;border-radius:50%;background:#6A9058;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+.badge{margin-left:auto;font-family:'DM Mono',monospace;font-size:9px;color:rgba(201,151,58,0.5);letter-spacing:.05em}
+.chips{padding:12px 16px 0;display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:10px;font-family:'DM Mono',monospace;letter-spacing:.04em;padding:5px 12px;border-radius:50px;border:1px solid rgba(201,151,58,0.2);color:rgba(201,151,58,0.7);cursor:pointer;transition:all .2s;background:rgba(201,151,58,0.05)}
+.chip:hover{background:rgba(201,151,58,0.12);border-color:rgba(201,151,58,0.45);color:#C9973A}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.msgs::-webkit-scrollbar{width:2px}
+.msgs::-webkit-scrollbar-thumb{background:#3D3530;border-radius:2px}
+.msg{display:flex;gap:9px}
+.msg.user{flex-direction:row-reverse;align-self:flex-end;max-width:82%}
+.msg.ai{max-width:88%}
+.mav{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:2px}
+.msg.ai .mav{background:linear-gradient(135deg,#C9973A,#B87060);color:#0D0B0A}
+.msg.user .mav{background:rgba(253,252,248,0.08);color:rgba(253,252,248,0.5);font-size:9px}
+.bubble{padding:11px 15px;border-radius:18px;font-size:13px;line-height:1.7;font-weight:300}
+.msg.ai .bubble{background:rgba(253,252,248,0.05);border:1px solid rgba(253,252,248,0.06);border-radius:4px 18px 18px 18px;color:rgba(253,252,248,0.82)}
+.msg.user .bubble{background:linear-gradient(135deg,#C9973A,#B87060);color:#0D0B0A;font-weight:400;border-radius:18px 4px 18px 18px}
+.typing{display:flex;align-items:center;gap:5px;padding:12px 15px;background:rgba(253,252,248,0.05);border:1px solid rgba(253,252,248,0.06);border-radius:4px 18px 18px 18px}
+.typing span{width:6px;height:6px;border-radius:50%;background:rgba(201,151,58,0.6);animation:bounce .9s infinite}
+.typing span:nth-child(2){animation-delay:.15s}
+.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.inp-row{padding:12px 14px;background:rgba(26,22,20,0.6);border-top:1px solid rgba(253,252,248,0.05);display:flex;gap:10px;align-items:flex-end}
+textarea{flex:1;background:rgba(253,252,248,0.05);border:1px solid rgba(253,252,248,0.09);border-radius:14px;padding:10px 14px;font-size:13px;color:#FDFCF8;font-family:'DM Sans',sans-serif;font-weight:300;resize:none;min-height:42px;max-height:100px;transition:border .25s;line-height:1.5}
+textarea:focus{outline:none;border-color:rgba(201,151,58,0.4)}
+textarea::placeholder{color:rgba(253,252,248,0.22)}
+.sbtn{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#C9973A,#E8C878);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:#0D0B0A;flex-shrink:0;transition:all .2s}
+.sbtn:hover{transform:scale(1.07);opacity:.9}
+.sbtn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.tip{text-align:center;font-family:'DM Mono',monospace;font-size:9px;color:rgba(253,252,248,0.15);padding:8px;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="text-align:center;margin-bottom:20px">
+    <p style="font-family:'DM Mono',monospace;font-size:10px;color:rgba(201,151,58,0.6);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px">✦ Lumina</p>
+    <h1 style="font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;line-height:1.1">Your AI Skincare <span style="font-style:italic;background:linear-gradient(135deg,#E8C878,#C9973A);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Coach</span></h1>
+    <p style="font-size:12px;color:rgba(253,252,248,0.35);margin-top:6px;font-weight:300">Ask anything about your skin — available 24/7</p>
+  </div>
+  <div class="card">
+    <div class="header">
+      <div class="av">✦</div>
+      <div>
+        <div class="hname">Lumina AI Coach</div>
+        <div class="hstatus"><span class="dot"></span>Online · Dermatology Expert</div>
+      </div>
+      <div class="badge">LUMINA AI</div>
+    </div>
+    <div class="chips" id="chips">
+      <div class="chip" onclick="ask('What routine should I follow for oily acne-prone skin?')">Oily + acne</div>
+      <div class="chip" onclick="ask('Can I mix retinol and vitamin C?')">Retinol + Vit C</div>
+      <div class="chip" onclick="ask('How do I treat dark spots?')">Dark spots</div>
+      <div class="chip" onclick="ask('Best SPF for sensitive skin?')">Best SPF</div>
+      <div class="chip" onclick="ask('Give me a beginner skincare routine')">Beginner routine</div>
+      <div class="chip" onclick="ask('What causes dry skin and how to fix it?')">Dry skin fix</div>
+    </div>
+    <div class="msgs" id="msgs">
+      <div class="msg ai">
+        <div class="mav">✦</div>
+        <div class="bubble">Hi! I am your Lumina AI Skincare Coach. I am here to help you with routines, ingredients, skin concerns, and product advice. What would you like to know about your skin today? ✨</div>
+      </div>
+    </div>
+    <div class="inp-row">
+      <textarea id="inp" placeholder="Ask about your skin, ingredients, routines..." rows="1" onkeydown="handleKey(event)" oninput="resize(this)"></textarea>
+      <button class="sbtn" id="sbtn" onclick="send()">➤</button>
+    </div>
+  </div>
+  <div class="tip">Lumina AI · Skincare Intelligence · Always consult a dermatologist for medical concerns</div>
+</div>
+
+<script>
+const KNOWLEDGE = {
+  oily: {
+    keys: ['oily','greasy','shiny','sebum','large pores','pores'],
+    response: `For oily skin, the goal is to balance oil production without stripping your skin barrier. Start with a gentle foaming or gel cleanser containing salicylic acid — this helps clear pores without overdrying.\n\nFor moisturizer, do not skip it. Use a lightweight oil-free gel moisturizer with niacinamide. Niacinamide is your best friend for oily skin — it visibly reduces pore size, controls sebum, and brightens skin over time.\n\nAM routine: Gentle cleanser → Niacinamide serum → Oil-free moisturizer → SPF 50.\nPM routine: Double cleanse → BHA toner (2-3x per week) → Lightweight moisturizer.\n\nAvoid heavy creams, coconut oil, and anything with alcohol as the first ingredient. Results are usually visible within 4 to 6 weeks of consistency.`
+  },
+  acne: {
+    keys: ['acne','pimple','breakout','blemish','spot','zit','cystic','blackhead','whitehead'],
+    response: `Acne is caused by a combination of excess oil, bacteria, and clogged pores. The good news is that with the right ingredients, it is very treatable.\n\nThe three most effective acne-fighting ingredients are salicylic acid (BHA) for unclogging pores, benzoyl peroxide for killing acne bacteria, and niacinamide to reduce inflammation and post-acne marks.\n\nAM routine: Gentle cleanser → Niacinamide serum → Light moisturizer → SPF 50 (non-comedogenic).\nPM routine: Gentle cleanser → Salicylic acid toner (2-3x per week) → Benzoyl peroxide spot treatment on active spots → Moisturizer.\n\nNever pop or squeeze pimples — this pushes bacteria deeper and causes scarring. If you have deep painful cystic acne, please see a dermatologist as it may need prescription treatment.`
+  },
+  retinol: {
+    keys: ['retinol','retinoid','retin','vitamin a','anti-aging','antiaging','wrinkle','fine line'],
+    response: `Retinol is one of the most proven skincare ingredients available. It speeds up skin cell turnover, stimulates collagen production, and reduces fine lines, wrinkles, and hyperpigmentation over time.\n\nStart with a low concentration of 0.025% or 0.05% and use it just 2 nights per week. After 4 weeks if your skin tolerates it well, increase to every other night, then eventually nightly.\n\nAlways apply retinol at night — sunlight degrades it. Always follow with a good moisturizer to prevent dryness. And always wear SPF 50 in the morning because retinol makes your skin more sensitive to the sun.\n\nDo not mix retinol with vitamin C, AHA, or BHA in the same routine — use retinol at night and those in the morning. Results take 3 to 6 months but they are absolutely worth the patience.`
+  },
+  vitaminc: {
+    keys: ['vitamin c','vit c','ascorbic','brightening','brighten','glow','dull','luminous'],
+    response: `Vitamin C is a powerhouse antioxidant that brightens skin, fades dark spots, boosts collagen, and protects against sun damage. It works best in the morning before your SPF.\n\nLook for L-ascorbic acid as the active form — concentrations between 10% and 20% are most effective. Keep your vitamin C serum in a cool dark place as it oxidizes quickly when exposed to air and light. If it turns orange or brown, it has lost its potency.\n\nCan you use retinol and vitamin C together? Yes — but not at the same time. Use vitamin C in the morning and retinol at night. This way you get the antioxidant protection during the day and the cell renewal benefits at night.\n\nYou will start noticing brighter skin and reduced dark spots within 4 to 8 weeks of consistent daily use.`
+  },
+  darkspots: {
+    keys: ['dark spot','hyperpigmentation','uneven','pigment','melasma','discoloration','dark mark','post acne'],
+    response: `Dark spots are caused by excess melanin production triggered by sun damage, acne scars, hormonal changes, or inflammation. The great news is they absolutely respond to the right ingredients.\n\nThe most effective ingredients for dark spots are vitamin C which inhibits melanin production, niacinamide which reduces existing pigmentation, alpha arbutin which is a gentle skin brightener, and tranexamic acid which is excellent for stubborn melasma.\n\nBuild this routine: Morning — vitamin C serum, moisturizer, SPF 50 (this is non-negotiable — sun exposure makes dark spots much worse). Evening — niacinamide serum, alpha arbutin serum, moisturizer.\n\nConsistency is everything with hyperpigmentation. Expect to see noticeable improvement in 8 to 12 weeks. Chemical exfoliants like glycolic acid used 2 to 3 times per week also speed up the fading process significantly.`
+  },
+  spf: {
+    keys: ['spf','sunscreen','sun','uv','sunblock','solar'],
+    response: `SPF is the single most important skincare product you can use. Full stop. No serum or treatment works properly without daily sun protection — and skipping it undoes all your other skincare efforts.\n\nFor daily use SPF 30 is the minimum but SPF 50 is recommended especially for darker skin tones prone to hyperpigmentation. Apply it as the very last step of your morning routine, about a teaspoon for your face alone.\n\nFor sensitive skin look for mineral sunscreens with zinc oxide or titanium dioxide — these sit on top of the skin and are less likely to cause irritation or breakouts compared to chemical sunscreens.\n\nReapply every 2 hours if you are outdoors. On indoor days one morning application is sufficient. The best SPF is the one you will actually use daily — so find a texture you enjoy wearing.`
+  },
+  dry: {
+    keys: ['dry','dehydrated','flaky','tight','rough','peeling','dull','moisture','hydrat'],
+    response: `Dry and dehydrated skin are slightly different. Dry skin lacks oil while dehydrated skin lacks water — but both need a nourishing routine focused on moisture-locking ingredients.\n\nThe hero ingredients for dry skin are hyaluronic acid which pulls moisture into the skin, ceramides which repair and strengthen the skin barrier, squalane which is a lightweight non-greasy oil that mimics skin's natural sebum, and shea butter for deep nourishment.\n\nAM routine: Cream or oil cleanser → Hyaluronic acid serum applied to damp skin → Rich ceramide moisturizer → SPF 50.\nPM routine: Oil cleanser → Hydrating toner → Hyaluronic acid serum → Thick ceramide cream or overnight mask.\n\nAvoid hot showers, harsh cleansers with sulfates, and anything with alcohol high on the ingredient list. Drink plenty of water and consider a humidifier in your bedroom. You should see significant improvement within 2 weeks.`
+  },
+  beginner: {
+    keys: ['beginner','start','new','simple','basic','first time','where to start','dont know','don\'t know'],
+    response: `Welcome to skincare! Starting simple is always the right move. You only need 3 products to build a solid foundation and see real results.\n\nMorning — Step 1: Gentle cleanser. Step 2: Light moisturizer. Step 3: SPF 50. That is it. Do not add anything else for the first month.\n\nEvening — Step 1: Gentle cleanser. Step 2: Moisturizer. That is all you need at night to start.\n\nAfter 4 to 6 weeks once your skin has adjusted, you can add one active ingredient like niacinamide for general skin improvement or vitamin C for brightness. Add only one new product at a time and wait 2 weeks before adding another — this way if your skin reacts you will know exactly which product caused it.\n\nThe biggest mistakes beginners make are using too many products at once, skipping moisturizer thinking their skin is too oily, and not using SPF. Consistency beats complexity every single time.`
+  },
+  sensitive: {
+    keys: ['sensitive','redness','irritat','red','rosacea','reaction','sting','burn','flush'],
+    response: `Sensitive skin needs a gentle barrier-first approach. The goal is to calm inflammation, strengthen the skin barrier, and avoid anything that triggers a reaction.\n\nThe most important ingredients for sensitive skin are centella asiatica also known as cica which calms redness, ceramides which repair the skin barrier, allantoin which soothes irritation, and azelaic acid which reduces redness without irritating.\n\nAvoid fragrance in skincare products — this is the number one cause of sensitivity reactions. Also avoid alcohol, essential oils, physical scrubs, and strong active ingredients like high concentration retinol or AHAs until your barrier is strong.\n\nAM routine: Gentle fragrance-free cleanser → Centella toner → Ceramide moisturizer → Mineral SPF 50.\nPM routine: Gentle cleanser → Ceramide-rich cream → Occasional azelaic acid serum.\n\nIf redness and flushing are severe and widespread please consult a dermatologist as it may be rosacea which needs specific medical treatment.`
+  },
+  antiaging: {
+    keys: ['aging','ageing','anti-age','wrinkle','fine line','collagen','firm','sagging','mature','crow'],
+    response: `The most effective anti-aging ingredients are backed by decades of research. Here is what actually works versus what is marketing.\n\nProven ingredients: Retinol stimulates collagen and cell turnover — start at 0.025% and work up. Vitamin C boosts collagen and protects against further damage. Peptides signal skin to produce more collagen. Niacinamide improves skin texture and firmness. SPF 50 daily prevents 90% of visible aging caused by UV exposure.\n\nAM routine: Vitamin C serum → Peptide moisturizer → SPF 50. This combination protects your collagen all day.\nPM routine: Gentle cleanser → Retinol → Rich moisturizer with peptides and ceramides.\n\nHydration is also critical for mature skin — hyaluronic acid serums plump fine lines significantly. And never forget the neck and hands — they show age just as much as the face. Consistency over 6 to 12 months is where the real transformation happens.`
+  },
+  cleanse: {
+    keys: ['cleanser','wash','clean','double cleanse','foam','gel cleanser','oil cleanser'],
+    response: `Cleansing is the foundation of every skincare routine — if you do not cleanse properly, nothing else you apply will work as well as it should.\n\nFor most skin types a gentle low-pH gel or cream cleanser is best. Foaming cleansers with sulfates can strip the skin barrier. The skin's natural pH is around 4.5 to 5.5 so look for cleansers in that range.\n\nFor oily or acne-prone skin a gentle salicylic acid cleanser used morning and night works well. For dry or sensitive skin a cream or oil cleanser preserves the skin barrier better.\n\nDouble cleansing at night is highly recommended especially if you wear sunscreen or makeup. First use a cleansing oil or balm to remove SPF and makeup, then follow with your regular gentle cleanser. This two-step process ensures your skin is truly clean without being stripped.\n\nAlways use lukewarm water — hot water damages the skin barrier and increases sensitivity.`
+  },
+  moisturize: {
+    keys: ['moisturizer','moisturis','lotion','cream','hydrat','barrier'],
+    response: `Moisturizer is essential for every skin type including oily skin. Skipping moisturizer causes your skin to overcompensate by producing even more oil.\n\nThe best moisturizer depends on your skin type. For oily skin use a lightweight gel moisturizer with niacinamide and hyaluronic acid. For dry skin use a rich cream with ceramides, shea butter, and squalane. For combination skin use a gel-cream that balances both needs. For sensitive skin use a fragrance-free ceramide-rich formula.\n\nApply moisturizer within 60 seconds of cleansing while your skin is still slightly damp — this locks in the water and maximizes hydration.\n\nKey ingredients to look for: ceramides repair the skin barrier, hyaluronic acid pulls in moisture, niacinamide regulates oil and improves texture, squalane adds nourishment without clogging pores. A good moisturizer should leave your skin comfortable and never tight or greasy.`
+  }
+};
+
+const FALLBACK = [
+  `That is a great skincare question! Based on dermatology research, the most important foundation for any skin concern is a consistent routine with three core steps: a gentle cleanser, a suitable moisturizer, and SPF 50 every morning without exception.\n\nFor your specific concern I would recommend starting with niacinamide — it is one of the most versatile skincare ingredients that benefits virtually every skin type and concern. It reduces pores, controls oil, fades dark spots, strengthens the skin barrier, and reduces redness.\n\nCould you tell me more about your specific skin type or concern? For example is your skin oily, dry, or combination? Do you have acne, dark spots, or signs of aging? The more specific you are, the more targeted advice I can give you.`,
+  `Thank you for your question! Skincare is very personal and what works beautifully for one person may not work for another — that is exactly why personalized advice matters so much.\n\nAs a general principle, always introduce new products one at a time and wait at least 2 weeks before adding anything new. This way if your skin reacts you will know exactly which product caused it.\n\nThe non-negotiables for any good skincare routine are a gentle cleanser, a moisturizer suited to your skin type, and SPF 50 every single morning. Everything else — serums, treatments, actives — builds on top of that foundation.\n\nWhat is your main skin concern right now? I can give you much more specific guidance based on what you are dealing with.`,
+  `Great question about skincare! The beauty industry can be overwhelming with thousands of products and conflicting advice — so let me give you a science-backed perspective.\n\nThe most important thing to understand is that skincare results take time. Most active ingredients need 4 to 12 weeks of consistent daily use before you see meaningful improvement. Patience and consistency always beat switching products frequently.\n\nAlso remember that lifestyle factors have a huge impact on skin — sleep quality, hydration, diet, and stress levels all show up on your face. The best skincare routine in the world cannot fully compensate for chronic sleep deprivation or high stress.\n\nTell me more about what you are hoping to achieve with your skincare and I will point you to the most effective ingredients and routine for your goals.`
+];
+
+let history = [];
+let busy = false;
+let fallbackIndex = 0;
+
+function getResponse(text) {
+  const lower = text.toLowerCase();
+  for (const key in KNOWLEDGE) {
+    const entry = KNOWLEDGE[key];
+    if (entry.keys.some(k => lower.includes(k))) {
+      return entry.response;
+    }
+  }
+  const resp = FALLBACK[fallbackIndex % FALLBACK.length];
+  fallbackIndex++;
+  return resp;
+}
+
+function resize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+}
+
+function addMsg(role, text) {
+  const msgs = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  const av = document.createElement('div');
+  av.className = 'mav';
+  av.textContent = role === 'ai' ? '✦' : 'Me';
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  b.innerHTML = text.replace(/\n/g, '<br>');
+  d.appendChild(av); d.appendChild(b);
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className = 'msg ai'; d.id = 'typing';
+  const av = document.createElement('div'); av.className = 'mav'; av.textContent = '✦';
+  const t = document.createElement('div'); t.className = 'typing';
+  t.innerHTML = '<span></span><span></span><span></span>';
+  d.appendChild(av); d.appendChild(t);
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function ask(q) {
+  document.getElementById('inp').value = q;
+  document.getElementById('chips').style.display = 'none';
+  send();
+}
+
+function send() {
+  if (busy) return;
+  const inp = document.getElementById('inp');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = ''; inp.style.height = 'auto';
+  document.getElementById('chips').style.display = 'none';
+  busy = true;
+  document.getElementById('sbtn').disabled = true;
+  addMsg('user', text);
+  showTyping();
+  const delay = 1200 + Math.random() * 1000;
+  setTimeout(() => {
+    removeTyping();
+    const response = getResponse(text);
+    addMsg('ai', response);
+    busy = false;
+    document.getElementById('sbtn').disabled = false;
+    document.getElementById('inp').focus();
+  }, delay);
+}
+</script>
+</body>
+</html>
